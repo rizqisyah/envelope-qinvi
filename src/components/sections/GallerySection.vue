@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
     </div>
 
     <Teleport to="body">
-      <div v-if="zoomed && current" class="gl-lightbox" role="dialog" aria-modal="true">
+      <div v-if="zoomed && current" class="gl-lightbox" role="dialog" aria-modal="true" @click.self="zoomed = false">
         <button
           ref="closeButton"
           class="gl-lightbox__close"
@@ -162,12 +162,28 @@ onBeforeUnmount(() => {
         >
           &times;
         </button>
-        <button class="gl-lightbox__step gl-lightbox__step--prev" type="button" :aria-label="tx('Foto sebelumnya', 'Previous photo')" @click="step(-1)">
-          &#8249;
+        <button
+          v-if="photos.length > 1"
+          class="gl-lightbox__step gl-lightbox__step--prev"
+          type="button"
+          :aria-label="tx('Foto sebelumnya', 'Previous photo')"
+          @click="step(-1)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
         </button>
         <img class="gl-lightbox__photo" :src="current.src" :alt="current.caption || tx('Foto mempelai', 'Photo of the couple')" />
-        <button class="gl-lightbox__step gl-lightbox__step--next" type="button" :aria-label="tx('Foto berikutnya', 'Next photo')" @click="step(1)">
-          &#8250;
+        <button
+          v-if="photos.length > 1"
+          class="gl-lightbox__step gl-lightbox__step--next"
+          type="button"
+          :aria-label="tx('Foto berikutnya', 'Next photo')"
+          @click="step(1)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
         </button>
       </div>
     </Teleport>
@@ -303,36 +319,93 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
   padding: 1.25rem;
   background: rgb(24 18 14 / 0.92);
 }
 
 .gl-lightbox__photo {
   max-width: min(100%, 560px);
-  max-height: 86vh;
+  max-height: 82vh;
   object-fit: contain;
   border-radius: 12px;
 }
 
 .gl-lightbox__close,
 .gl-lightbox__step {
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 0;
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1.5px solid rgb(255 255 255 / 0.72);
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.14);
+  background: rgb(24 18 14 / 0.72);
   color: #fff;
   font-size: 1.5rem;
   line-height: 1;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   cursor: pointer;
+  transition:
+    background-color 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.gl-lightbox__close:hover,
+.gl-lightbox__step:hover {
+  background: rgb(24 18 14 / 0.9);
+}
+
+.gl-lightbox__close:focus-visible,
+.gl-lightbox__step:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .gl-lightbox__close {
-  position: absolute;
-  top: 1rem;
+  top: max(1rem, env(safe-area-inset-top, 0px));
   right: 1rem;
+}
+
+.gl-lightbox__step {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.gl-lightbox__step:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.gl-lightbox__step--prev {
+  left: 0.75rem;
+}
+
+.gl-lightbox__step--next {
+  right: 0.75rem;
+}
+
+.gl-lightbox__step svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 768px) {
+  .gl-lightbox__step--prev {
+    left: 1.5rem;
+  }
+
+  .gl-lightbox__step--next {
+    right: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -48,7 +48,7 @@ type Wish = {
 }
 
 const { el, shown } = useReveal()
-const { wishes, sendWish, guest, guestName, lang, tx } = useWedding()
+const { wishes, sendWish, guest, guestName, lang, tx, showRsvp } = useWedding()
 
 const BATCH_SIZE = 8
 const displayLimit = ref(BATCH_SIZE)
@@ -150,7 +150,7 @@ async function submit() {
 </script>
 
 <template>
-  <section :ref="el" class="wish" :class="{ 'is-in': shown }" aria-labelledby="wish-heading">
+  <section :ref="el" class="wish" :class="{ 'is-in': shown, 'wish--no-rsvp': !showRsvp }" aria-labelledby="wish-heading">
     <h2 id="wish-heading" class="wish__heading">Wedding Wish</h2>
     <p class="wish__body">{{ tx('Silakan kirimkan doa dan ucapan yang tulus untuk kami:', 'Please send us your sincere prayers and wishes:') }}</p>
 
@@ -224,6 +224,11 @@ async function submit() {
   position: relative;
   height: calc(940 * var(--px));
   overflow: visible;
+}
+
+/* When RSVP is hidden, clear the top overhanging florals from GiftSection's bottom card. */
+.wish--no-rsvp {
+  margin-top: calc(48 * var(--px));
 }
 
 .wish > * {

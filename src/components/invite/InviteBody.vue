@@ -24,7 +24,7 @@ import quoteBg from '../../assets/quote/parts/00_2588-125_bac-2.webp' // z1, (-1
 import bgStrip from '../../assets/page/parts/01_2560-276_bg-strip.webp' // z3, y 2821
 import { useWedding } from '../../composables/useWedding'
 
-const { hasSecondEvent } = useWedding()
+const { hasSecondEvent, showRsvp } = useWedding()
 </script>
 
 <template>
@@ -51,7 +51,7 @@ const { hasSecondEvent } = useWedding()
     <ResepsiSection v-if="hasSecondEvent" />
     <CountdownSection />
     <GiftSection />
-    <RsvpSection />
+    <RsvpSection v-if="showRsvp" />
     <WishSection />
     <FooterSection />
 

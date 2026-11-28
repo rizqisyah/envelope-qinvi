@@ -375,6 +375,16 @@ export function useWedding() {
    */
   const hasSecondEvent = computed(() => !wedding.value || acara.value.length > 1)
 
+  /*
+   * Controlled from admin-dashboard (Tema → Kata-kata → Tampilkan Bagian RSVP).
+   * Shown by default unless explicitly switched off (`show_rsvp: false`).
+   */
+  const showRsvp = computed(() => {
+    const o = themeOverride.value as any
+    const val = o?.words?.show_rsvp ?? o?.show_rsvp
+    return val !== false && val !== 'false' && val !== 0
+  })
+
   const invitePhoto = computed(
     () =>
       (themeOverride.value?.images?.foto_mempelai_setelah_buka as string) ||
@@ -510,6 +520,7 @@ export function useWedding() {
     quoteArabic,
     countdownDate,
     hasSecondEvent,
+    showRsvp,
     refetch: fetchWeddingData,
   }
 }
