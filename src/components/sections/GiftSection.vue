@@ -41,16 +41,7 @@ type Account = {
 
 const CARD_TOP = 152 // band-local y of card 1; the rest follow on a 153 pitch
 const PITCH = 153
-
-/*
- * Frame 242's own three cards, so an unconfigured render matches the reference.
- * The design repeats the same BCA account twice -- its mock data, not a mistake here.
- */
-const FALLBACK: Account[] = [
-  { bank_name: 'BCA', account_number: '8715154435', account_name: 'Muhammad Arif' },
-  { bank_name: 'BCA', account_number: '8715154435', account_name: 'Muhammad Arif' },
-  { address: ['Alamat', '65, Jalan Raya Tanjung Barat'], account_name: 'Putrianti Resti Rusyah' },
-]
+const BOTTOM_TAIL = 77 // 152 + 3 * 153 + 77 = 688 (exact Figma band height for 3 cards)
 
 const { el, shown } = useReveal()
 const { gift, tx } = useWedding()
@@ -63,21 +54,20 @@ const { gift, tx } = useWedding()
 const isKado = (bank?: string) => (bank || '').trim().toLowerCase() === 'kado'
 
 const accounts = computed<Account[]>(() => {
-  const live = (gift.value as any[])
+  return ((gift.value as any[]) || [])
     .map((g) => {
-      const number = (g.account_number || '').trim()
-      const name = g.account_name
+      const number = (g?.account_number || '').trim()
+      const name = (g?.account_name || '').trim()
       // account_number is kept so the address stays copyable -- see `copyable` below.
-      return isKado(g.bank_name)
+      return isKado(g?.bank_name)
         ? { address: [tx('Alamat', 'Address'), number], account_name: name, account_number: number }
-        : { bank_name: g.bank_name, account_number: number, account_name: name }
+        : { bank_name: g?.bank_name, account_number: number, account_name: name }
     })
     .filter((a) => a.account_number || a.account_name)
-  if (live.length) return live
-  return FALLBACK.map((a) =>
-    a.address ? { ...a, address: [tx('Alamat', 'Address'), ...a.address.slice(1)] } : a,
-  )
 })
+
+const hasGift = computed(() => accounts.value.length > 0)
+const sectionHeight = computed(() => CARD_TOP + accounts.value.length * PITCH + BOTTOM_TAIL)
 
 /** What a card prints, and where -- the address variant sets three lines, higher up. */
 function lines(a: Account): { top: number; leading: number; rows: string[] } {
@@ -146,7 +136,14 @@ const px = (n: number) => `calc(${n} * var(--px))`
 </script>
 
 <template>
-  <section :ref="el" class="gift" :class="{ 'is-in': shown }" aria-labelledby="gift-heading">
+  <section
+    v-if="hasGift"
+    :ref="el"
+    class="gift"
+    :class="{ 'is-in': shown }"
+    :style="{ height: px(sectionHeight) }"
+    aria-labelledby="gift-heading"
+  >
     <h2 id="gift-heading" class="gift__heading">Wedding Gift</h2>
     <p class="gift__body">
       {{ tx('Bagi Bapak/Ibu/Saudara/i yang berkenan memberikan tanda kasih sebagai bentuk perhatian dan dukungan, dapat menyampaikannya melalui fitur yang telah kami sediakan di bawah ini. Setiap tanda kasih yang diberikan akan kami terima dengan penuh rasa syukur dan penghargaan.', 'For those who wish to send a token of love as a sign of care and support, you may do so through the options we have provided below. Every gift will be received with deep gratitude and appreciation.') }}
