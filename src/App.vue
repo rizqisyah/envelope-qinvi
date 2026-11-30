@@ -181,10 +181,10 @@ const leftBackgroundStyle = computed(() => {
   }
 
   .left-title {
-    font-size: 56px;
+    font-size: calc(56px * var(--ov-scale-headline, 1));
     line-height: 1.2;
     margin: 0;
-    font-family: var(--font-script, cursive);
+    font-family: var(--ov-font-headline, var(--font-script, cursive));
     font-weight: normal;
     color: var(--gold, #d9bf9d);
   }

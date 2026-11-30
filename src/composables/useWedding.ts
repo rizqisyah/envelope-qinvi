@@ -18,6 +18,28 @@ const state = ref<{
   data: null,
 })
 
+const cleanFont = (value: string) => value.replace(/''/g, "'").replace(/"/g, "'").replace(/\+/g, ' ')
+
+function injectCustomFont(family: string, url: string) {
+  const clean = family.replace(/['"]/g, '').replace(/\+/g, ' ').trim()
+  const id = `custom-font-${clean.replace(/\s+/g, '-')}`
+  if (!clean || document.getElementById(id)) return
+  if (url.includes('fonts.googleapis.com')) {
+    const link = document.createElement('link')
+    link.id = id
+    link.rel = 'stylesheet'
+    link.href = url
+    document.head.appendChild(link)
+  } else {
+    const style = document.createElement('style')
+    style.id = id
+    style.textContent = `@font-face { font-family: '${clean}'; src: url('${url}'); font-display: swap; }`
+    document.head.appendChild(style)
+  }
+}
+
+let appliedOverrideVars = new Set<string>()
+
 function applyTheme(themeData: any, weddingData: any) {
   const cfg = themeData?.theme_config
   let override = weddingData?.theme_override
@@ -78,6 +100,27 @@ function applyTheme(themeData: any, weddingData: any) {
       document.head.appendChild(link)
     }
     link.href = override.google_fonts_url
+  }
+
+  // Per-element overrides from admin-dashboard (Tema -> Style): --ov-font-*, --ov-color-*, --ov-scale-*
+  const next = new Map<string, string>()
+  for (const [key, value] of Object.entries(override.fonts || {})) {
+    if (typeof value === 'string' && value.trim()) next.set(`--ov-font-${key}`, cleanFont(value.trim()))
+  }
+  for (const [key, value] of Object.entries(override.colors || {})) {
+    if (typeof value === 'string' && value.trim()) next.set(`--ov-color-${key}`, value.trim())
+  }
+  for (const [key, value] of Object.entries(override.font_scales || {})) {
+    const n = typeof value === 'number' ? value : parseFloat(value as string)
+    if (Number.isFinite(n) && n > 0 && n !== 1) next.set(`--ov-scale-${key}`, String(n))
+  }
+  for (const name of appliedOverrideVars) if (!next.has(name)) root.style.removeProperty(name)
+  for (const [name, value] of next) root.style.setProperty(name, value)
+  appliedOverrideVars = new Set(next.keys())
+
+  // Custom fonts uploaded/linked in admin-dashboard ("Font Kustom")
+  for (const f of Object.values(override.fonts_custom || {}) as any[]) {
+    if (f?.url && f?.family) injectCustomFont(f.family, f.url)
   }
 }
 

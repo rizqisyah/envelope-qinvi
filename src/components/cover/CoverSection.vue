@@ -103,9 +103,9 @@ const coverBackgroundStyle = computed(() => {
   top: calc(154 * var(--px));
   left: calc(53 * var(--px));
   width: calc(269 * var(--px));
-  font-family: var(--font-eyebrow);
-  font-size: calc(15 * var(--px));
-  line-height: calc(30 * var(--px));
+  font-family: var(--ov-font-accent, var(--font-eyebrow));
+  font-size: calc(15 * var(--px) * var(--ov-scale-accent, 1));
+  line-height: calc(30 * var(--px) * var(--ov-scale-accent, 1));
   letter-spacing: 0.1em;
   color: var(--gold);
 }
@@ -115,10 +115,10 @@ const coverBackgroundStyle = computed(() => {
   top: calc(195 * var(--px));
   left: calc(53 * var(--px));
   width: calc(269 * var(--px));
-  font-family: var(--font-script);
-  font-size: calc(40 * var(--px));
+  font-family: var(--ov-font-headline, var(--font-script));
+  font-size: calc(40 * var(--px) * var(--ov-scale-headline, 1));
   font-weight: 400;
-  line-height: calc(27 * var(--px));
+  line-height: calc(27 * var(--px) * var(--ov-scale-headline, 1));
   color: var(--gold);
 }
 
