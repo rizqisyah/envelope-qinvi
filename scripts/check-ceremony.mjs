@@ -211,7 +211,7 @@ for (const band of BANDS) {
   check(bare.date === 'Saturday, 19 April 2029', `fallback date (got "${bare.date}")`)
   check(bare.time === '', `fallback time is empty (got "${bare.time}")`)
   check(bare.venue === 'Rumah mempelai wanita', 'fallback venue')
-  check(bare.address.startsWith('Jl. Melati Raya No. 27'), 'fallback address')
+  check(bare.address === '', `fallback address is empty (got "${bare.address}")`)
   check(!bare.isLink, 'no maps_url leaves the button inert rather than a dead link')
 }
 
