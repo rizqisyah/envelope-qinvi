@@ -416,7 +416,7 @@ export function useWedding() {
    * Akad takes acara[0], Resepsi acara[1]. A wedding with a single event gets a
    * single card; with no wedding loaded yet both stay, matching the design.
    */
-  const hasSecondEvent = computed(() => !wedding.value || acara.value.length > 1)
+  const hasSecondEvent = computed(() => (!state.value.loading && !wedding.value) || acara.value.length > 1)
 
   /*
    * Controlled from admin-dashboard (Tema → Kata-kata → Tampilkan Bagian RSVP).

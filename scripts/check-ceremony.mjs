@@ -206,11 +206,11 @@ for (const band of BANDS) {
     'heading keeps its rotated box with motion on',
   )
 
-  // --- with no acara the card shows the copy Frame 242 was drawn with ---
+  // --- with no acara the card stays blank rather than flashing mock copy ---
   const bare = await render(band, [])
-  check(bare.date === 'Saturday, 19 April 2029', `fallback date (got "${bare.date}")`)
+  check(bare.date === '', `fallback date is empty (got "${bare.date}")`)
   check(bare.time === '', `fallback time is empty (got "${bare.time}")`)
-  check(bare.venue === 'Rumah mempelai wanita', 'fallback venue')
+  check(bare.venue === '', `fallback venue is empty (got "${bare.venue}")`)
   check(bare.address === '', `fallback address is empty (got "${bare.address}")`)
   check(!bare.isLink, 'no maps_url leaves the button inert rather than a dead link')
 }

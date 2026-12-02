@@ -33,7 +33,7 @@ export type HeadingLine = { top: number; left: number }
  * is never computed from the layers.
  */
 import { computed, ref, watch, nextTick, onMounted, onUnmounted, type ComponentPublicInstance } from 'vue'
-import { dateLocale, formatEventDate, formatEventTime } from '../../lib/format'
+import { formatEventDate, formatEventTime } from '../../lib/format'
 import { useFitText } from '../../composables/useFitText'
 import { useReveal } from '../../composables/useReveal'
 import { useWedding } from '../../composables/useWedding'
@@ -73,34 +73,26 @@ function place(h: HeadingLine) {
 
 const { el, shown } = useReveal()
 const fitAddress = useFitText()
-const { acara, lang, tx } = useWedding()
+const { acara, lang } = useWedding()
 
-/*
- * Fallbacks are the copy Frame 242 draws on the card, so an unconfigured render
- * matches the design. Both cards carry identical mock text there, which is why a
- * payload with one event leaves the second card on the design's own strings.
- */
 const event = computed(() => (acara.value as any[])[props.eventIndex] ?? null)
 
-const when = computed(
-  () =>
-    formatEventDate(event.value?.event_date, lang.value) ?? {
-      weekday: dateLocale(lang.value) === 'en-GB' ? 'Saturday' : 'Sabtu',
-      date: '19 April 2029',
-    },
-)
+const when = computed(() => formatEventDate(event.value?.event_date, lang.value))
 const time = computed(() => formatEventTime(event.value?.event_time) || '')
 
 /*
  * The second heading line is the event's own title ("Pemberkatan Nikah", "Resepsi"),
- * falling back to the band's design copy. It is one rotated, unwrapped script line
- * starting ~94px in, so a long title would run off the card's right edge: shrink it
- * to HEADING_MAX design px. Measured on a canvas at the CSS size (40 design px), so
- * the ratio holds at any viewport and works while the band is still behind the cover
- * with no layout box to measure.
+ * falling back to the band's design copy once an event is present. It is one rotated,
+ * unwrapped script line starting ~94px in, so a long title would run off the card's
+ * right edge: shrink it to HEADING_MAX design px. Measured on a canvas at the CSS size
+ * (40 design px), so the ratio holds at any viewport and works while the band is still
+ * behind the cover with no layout box to measure.
  */
 const HEADING_MAX = 270
-const headingText = computed(() => (event.value?.title || '').trim() || props.headingLine2)
+const headingText = computed(() => {
+  if (!event.value) return ''
+  return (event.value.title || '').trim() || props.headingLine2
+})
 const headingBEl = ref<HTMLElement | null>(null)
 const headingFit = ref(1)
 let measureCtx: CanvasRenderingContext2D | null = null
@@ -122,7 +114,7 @@ onMounted(() => {
   document.fonts?.ready.then(fitHeading)
 })
 
-const venue = computed(() => event.value?.location_name || tx('Rumah mempelai wanita', "The bride's residence"))
+const venue = computed(() => String(event.value?.location_name || '').trim())
 const address = computed(() => String(event.value?.address || '').trim())
 const mapsUrl = computed(() => event.value?.maps_url || '')
 
@@ -249,7 +241,9 @@ onUnmounted(() => {
       >{{ headingText }}</span>
     </h2>
 
-    <p class="band__date">{{ when.weekday }},<br />{{ when.date }}</p>
+    <p class="band__date">
+      <template v-if="when">{{ when.weekday }},<br />{{ when.date }}</template>
+    </p>
     <p class="band__time">{{ time }}</p>
     <p :ref="setVenueEl" class="band__venue">
       <template v-for="(line, idx) in venueLines" :key="idx">
