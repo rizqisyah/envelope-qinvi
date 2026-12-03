@@ -26,7 +26,20 @@ import { computed } from 'vue'
 import { useWedding } from '../../composables/useWedding'
 import CeremonyBand, { type Layer } from './CeremonyBand.vue'
 
-const { gallery, hasSecondEvent } = useWedding()
+const props = withDefaults(
+  defineProps<{
+    eventIndex?: number
+    isLast?: boolean
+    bandName?: string
+  }>(),
+  {
+    eventIndex: 0,
+    isLast: false,
+    bandName: 'akad',
+  },
+)
+
+const { gallery } = useWedding()
 const hasGallery = computed(() => {
   const arr = (gallery.value as any[]) || []
   return arr.some((g) => !!(g && (g.image_url || g.url || g.src || (typeof g === 'string' && g))))
@@ -77,13 +90,14 @@ const front: Layer[] = [
     the same bare-paper gap it leaves before the countdown.
   -->
   <CeremonyBand
-    name="akad"
-    :class="{ 'no-gallery': !hasGallery }"
-    :height="hasSecondEvent ? 587 : 480"
-    :event-index="0"
+    :name="props.bandName"
+    variant="akad"
+    :class="{ 'no-gallery': props.eventIndex === 0 && !hasGallery }"
+    :height="props.isLast ? 480 : 587"
+    :event-index="props.eventIndex"
     :behind="behind"
     :front="front"
-    heading-line2="Akad Nikah"
+    :heading-line2="props.eventIndex === 0 ? 'Akad Nikah' : 'Acara'"
     :heading-a="{ top: -78.4, left: 24.94 }"
     :heading-b="{ top: -46.2, left: 93.93 }"
   />

@@ -22,9 +22,11 @@ import FooterSection from '../sections/FooterSection.vue'
 import paperBg from '../../assets/page/parts/00_2550-130_paper-bg.webp' // z0, y 13
 import quoteBg from '../../assets/quote/parts/00_2588-125_bac-2.webp' // z1, (-16, 679)
 import bgStrip from '../../assets/page/parts/01_2560-276_bg-strip.webp' // z3, y 2821
+import { computed } from 'vue'
 import { useWedding } from '../../composables/useWedding'
 
-const { hasSecondEvent, showRsvp } = useWedding()
+const { acara, showRsvp } = useWedding()
+const events = computed<any[]>(() => (Array.isArray(acara.value) ? acara.value : []))
 </script>
 
 <template>
@@ -36,7 +38,7 @@ const { hasSecondEvent, showRsvp } = useWedding()
     <div class="sheet__backdrop" aria-hidden="true">
       <img :src="paperBg" alt="" class="sheet__paper" />
       <img :src="quoteBg" alt="" width="375" height="704" class="sheet__quote-bg" />
-      <img :src="bgStrip" alt="" width="375" height="5928" class="sheet__strip" />
+      <div class="sheet__strip" :style="{ backgroundImage: `url(${bgStrip})` }" />
     </div>
 
     <HeroSection />
@@ -47,8 +49,20 @@ const { hasSecondEvent, showRsvp } = useWedding()
     <GlimpseSection />
     <GallerySection />
     <PrewedVideoSection />
-    <AkadSection />
-    <ResepsiSection v-if="hasSecondEvent" />
+    <template v-for="(ev, idx) in events" :key="ev?.id ?? idx">
+      <AkadSection
+        v-if="idx % 2 === 0"
+        :event-index="idx"
+        :is-last="idx === events.length - 1"
+        :band-name="idx === 0 ? 'akad' : `event-${idx}`"
+      />
+      <ResepsiSection
+        v-else
+        :event-index="idx"
+        :is-last="idx === events.length - 1"
+        :band-name="idx === 1 ? 'resepsi' : `event-${idx}`"
+      />
+    </template>
     <CountdownSection />
     <GiftSection />
     <RsvpSection v-if="showRsvp" />
@@ -113,8 +127,11 @@ const { hasSecondEvent, showRsvp } = useWedding()
   position: absolute;
   top: calc(2821 * var(--px));
   left: 0;
-  width: calc(375 * var(--px));
-  height: calc(5928 * var(--px));
+  right: 0;
+  bottom: 0;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-position: top center;
 }
 
 .sheet__placeholder {

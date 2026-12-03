@@ -27,6 +27,19 @@
  */
 import CeremonyBand, { type Layer } from './CeremonyBand.vue'
 
+const props = withDefaults(
+  defineProps<{
+    eventIndex?: number
+    isLast?: boolean
+    bandName?: string
+  }>(),
+  {
+    eventIndex: 1,
+    isLast: true,
+    bandName: 'resepsi',
+  },
+)
+
 import hops from '../../assets/resepsi/parts/g244_2594-346.webp'
 import envelope from '../../assets/resepsi/parts/g244_2594-347_envelope.webp'
 import lilyBack from '../../assets/resepsi/parts/g244_2594-348.webp'
@@ -74,12 +87,13 @@ const front: Layer[] = [
     rotation is the same. All three translatable anchors land within 0.01px.
   -->
   <CeremonyBand
-    name="resepsi"
-    :height="480"
-    :event-index="1"
+    :name="props.bandName"
+    variant="resepsi"
+    :height="props.isLast ? 480 : 587"
+    :event-index="props.eventIndex"
     :behind="behind"
     :front="front"
-    heading-line2="Resepsi Nikah"
+    :heading-line2="props.eventIndex === 1 ? 'Resepsi Nikah' : 'Acara'"
     :heading-a="{ top: -70.55, left: 24.89 }"
     :heading-b="{ top: -38.35, left: 93.88 }"
   />

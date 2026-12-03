@@ -41,6 +41,8 @@ import { useWedding } from '../../composables/useWedding'
 const props = defineProps<{
   /** Band name, used as the section's class and as the heading's id prefix. */
   name: string
+  /** Layout variant for shared horizontal offsets ('akad' | 'resepsi'). */
+  variant?: 'akad' | 'resepsi'
   /** Band height in design px: to the next band's top, not to the art's bottom. */
   height: number
   /** Which entry of `acara` this card shows. Positional -- the list is ordered. */
@@ -215,7 +217,7 @@ onUnmounted(() => {
   <section
     :ref="el"
     class="band"
-    :class="[name, { 'is-in': shown }]"
+    :class="[name, variant, { 'is-in': shown }]"
     :style="{
       height: `calc(${height} * var(--px))`,
       '--venue-offset': venueOffset,
