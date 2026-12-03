@@ -177,16 +177,16 @@ const leftBackgroundStyle = computed(() => {
     text-transform: uppercase;
     opacity: 0.9;
     margin-bottom: 16px;
-    font-family: var(--font-hand, serif);
+    font-family: 'Times New Roman', Times, serif;
   }
 
   .left-title {
     font-size: calc(56px * var(--ov-scale-headline, 1));
     line-height: 1.2;
     margin: 0;
-    font-family: var(--ov-font-headline, var(--font-script, cursive));
+    font-family: var(--ov-font-headline, 'Times New Roman', Times, serif);
     font-weight: normal;
-    color: var(--gold, #d9bf9d);
+    color: #ffffff;
   }
 
   .left-quote-container {
