@@ -50,7 +50,6 @@ import daisyRight from '../../assets/footer/parts/16_2594-470.webp'
 import envBack from '../../assets/footer/parts/19_2594-203_cascasc-2.webp'
 import envInner from '../../assets/footer/parts/17_2594-207.webp'
 import envFront from '../../assets/footer/parts/20_2594-204_defcew-2.webp'
-import couplePlate from '../../assets/footer/parts/21_2594-208_img-8300.webp'
 import orchidSpray from '../../assets/footer/parts/18_2594-220.webp'
 import orchidRight from '../../assets/footer/parts/22_2594-292.webp'
 import roseLeft from '../../assets/footer/parts/23_2594-211.webp'
@@ -134,11 +133,7 @@ const coupleLine = computed(() => {
   return isGroomFirst.value ? 'Antonio & Allysa' : 'Allysa & Antonio'
 })
 
-/*
- * 2594:208 is a photograph. The sliced plate keeps an unconfigured render matching the
- * design; a configured one shows the couple.
- */
-const couplePhoto = computed(() => spousePhoto.value || couplePlate)
+const couplePhoto = computed(() => spousePhoto.value || '')
 
 /*
  * "Created with Love by, @25ribuaja x Qinvi" is the template vendor's credit, not the
@@ -169,6 +164,7 @@ const waUrl = computed(() => (wedding.value?.vendor_whatsapp as string) || '')
 
     <!-- z105: the couple photograph, inside the envelope the layers above and below form. -->
     <img
+      v-if="couplePhoto"
       :src="couplePhoto"
       :alt="tx('Foto mempelai', 'Photo of the couple')"
       class="footer__photo"

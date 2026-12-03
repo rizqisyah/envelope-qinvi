@@ -1,8 +1,5 @@
 import { ref } from 'vue'
 
-// The hero's couple portrait deduped into footer/, so the body glob misses it.
-import heroCouple from '../assets/footer/parts/21_2594-208_img-8300.webp'
-
 // Assets are discovered by glob so new slices need no edit here.
 // Cover = the splash screen (Frame 241 = opening/); body = the first screens behind it.
 // assets/cover/ is Frame 242's cover *section*, so it belongs to the body, not the splash.
@@ -18,7 +15,9 @@ const bodyImages = Object.values(
       '../assets/cover/**/*.webp',
       '../assets/quote/**/*.webp',
       '../assets/groom/**/*.webp',
+      '!../assets/groom/parts/plate-groom-merged.webp',
       '../assets/bride/**/*.webp',
+      '!../assets/bride/parts/plate-bride-merged.webp',
       '../assets/divider/**/*.webp',
       '../assets/glimpse/**/*.webp',
       // Both files here are in use: the carousel plate, and the glimpse band's
@@ -60,12 +59,11 @@ const bodyImages = Object.values(
       '!../assets/wish/parts/wish_2594-425_input.webp',
       '!../assets/wish/parts/wish_2594-426_textarea.webp',
       '../assets/footer/**/*.webp',
+      '!../assets/footer/parts/21_2594-208_img-8300.webp',
     ],
     { eager: true, import: 'default' },
   ),
 ) as string[]
-
-bodyImages.push(heroCouple)
 
 const coverLoaded = ref(false)
 const bodyLoaded = ref(false)

@@ -5,13 +5,12 @@ import { useReveal } from '../../composables/useReveal'
 import { useWedding } from '../../composables/useWedding'
 
 import forest from '../../assets/hero/parts/01_2550-136_css-copy-1.webp' // z12
-import couplePlate from '../../assets/footer/parts/21_2594-208_img-8300.webp' // z13, deduped into footer/
 import ornateFrame from '../../assets/hero/parts/00_2587-110_group-234.webp' // z14
 
 const { el, shown } = useReveal(0.15)
 const { invitePhoto, fotoMempelaiTransform, isGroomFirst, themeOverride, tx } = useWedding()
 
-const couple = computed(() => invitePhoto.value || couplePlate)
+const couple = computed(() => invitePhoto.value || '')
 
 const heroLine1 = computed(
   () => themeOverride.value?.words?.hero_line1 || (isGroomFirst.value ? 'The Groom &' : 'The Bride &'),
@@ -25,6 +24,7 @@ const heroLine2 = computed(
   <section :ref="el" class="hero" :class="{ 'is-in': shown }" aria-labelledby="hero-heading">
     <img :src="forest" alt="" width="274" height="457" class="hero__forest" />
     <img
+      v-if="couple"
       :src="couple"
       :alt="tx('Foto mempelai', 'Photo of the couple')"
       width="342"

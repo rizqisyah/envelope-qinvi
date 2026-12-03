@@ -9,7 +9,7 @@
  * frame flattened into one layer with a transparent aperture, painted ABOVE the
  * portrait, and the hole is what crops the photo into the frame.
  */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useFitText } from '../../composables/useFitText'
 import { useNameFit } from '../../composables/useNameFit'
 import { useReveal } from '../../composables/useReveal'
@@ -20,11 +20,7 @@ import { parentLine, formatName } from '../../lib/format'
  * z10 (garden) and z18 (portrait) used to be two layers. getHome serves `photo_url` as
  * one opaque 360x409 image with the background already in it -- the same box the garden
  * occupied -- so the client swaps the whole plate by uploading one file from the CMS.
- * This bundled merge of the two original exports is only the not-yet-uploaded fallback;
- * regenerate it with scripts/merge-plate.py.
  */
-import plateBrideFallback from '../../assets/bride/parts/plate-bride-merged.webp'
-import plateGroomFallback from '../../assets/groom/parts/plate-groom-merged.webp'
 import innerFrame from '../../assets/bride/parts/02_2551-189_sdvbsdbsddb-4.webp' // z19
 import paperFrame from '../../assets/bride/parts/00_2551-188_sdvbsdbsddb-3.webp' // z20
 import glimpseWash from '../../assets/glimpse/parts/00_2560-278_vdsvzdsvd-1.webp' // z21
@@ -41,22 +37,19 @@ const { groom, bride, isGroomFirst, brideTransform, groomTransform, tx } = useWe
 
 const person = computed(() => (isGroomFirst.value ? bride.value : groom.value))
 
-/*
- * photo_url is a cross-origin upload host, so a 404 there would leave a broken-image
- * icon where a designed layer belongs. Fall back to the bundled merge instead.
- */
 const plateFailed = ref(false)
-const plateFallback = computed(() => (isGroomFirst.value ? plateBrideFallback : plateGroomFallback))
-const plate = computed(() => (!plateFailed.value && person.value?.photo_url) || plateFallback.value)
+watch(() => person.value?.photo_url, () => {
+  plateFailed.value = false
+})
+const plate = computed(() => (!plateFailed.value && person.value?.photo_url) || '')
 
-function onLayerError(e: Event) {
-  if ((e.target as HTMLImageElement).src !== plateFallback.value) plateFailed.value = true
+function onPlateError() {
+  plateFailed.value = true
 }
 
 /*
  * "Pengaturan Zoom & Posisi Foto Mempelai (Dinamis)" in the admin. The transform follows
  * the PERSON in this slot, not the slot, so swapping the order swaps the framing with it.
- * Only an uploaded plate is reframed -- the bundled merge is design art and keeps its own.
  *
  * The zoom rides on `--zoom` instead of `transform`, because the entrance animation owns
  * that property here: a second `transform` would replace the travel and the plate would
@@ -64,21 +57,18 @@ function onLayerError(e: Event) {
  */
 const plateTransform = computed(() => (isGroomFirst.value ? brideTransform.value : groomTransform.value))
 
-const plateStyle = computed(() =>
-  plate.value === plateFallback.value
-    ? {}
-    : {
-        objectPosition: `${plateTransform.value.x}% ${plateTransform.value.y}%`,
-        transformOrigin: `${plateTransform.value.x}% ${plateTransform.value.y}%`,
-        '--zoom': String(plateTransform.value.scale),
-      },
-)
+const plateStyle = computed(() => ({
+  objectPosition: `${plateTransform.value.x}% ${plateTransform.value.y}%`,
+  transformOrigin: `${plateTransform.value.x}% ${plateTransform.value.y}%`,
+  '--zoom': String(plateTransform.value.scale),
+}))
+
+const plateLayer: Layer = { src: '', x: 8, y: 120, w: 360, h: 450, kind: 'plate', in: 260 }
 
 // z10-z22. Everything after the wash paints on top of it.
 // `in` is entrance order, not z-order: the frame lands first and the photo plate
 // fills its aperture after, so the plate never reads as a bare floating rectangle.
-const behind = computed<Layer[]>(() => [
-  { src: plate.value, x: 8, y: 120, w: 360, h: 450, kind: 'plate', in: 260 },
+const behind: Layer[] = [
   { src: innerFrame, x: 23, y: 133, w: 341, h: 435, kind: 'plate', in: 0 },
   { src: paperFrame, x: 0, y: 0, w: 375, h: 796, kind: 'paper', in: 0 },
   /*
@@ -88,7 +78,7 @@ const behind = computed<Layer[]>(() => [
    */
   { src: glimpseWash, x: 0, y: 542, w: 375, h: 385, kind: 'paper', in: 0 },
   { src: ornament, x: 132, y: 596, w: 120, h: 33, kind: 'ornament', in: 1500 },
-])
+]
 
 // z67, above every band around it.
 const front: Layer = { src: calla, x: 233, y: 215, w: 137, h: 200, kind: 'front', in: 900 }
@@ -127,14 +117,21 @@ const parents = computed(
 <template>
   <section :ref="el" class="bride" :class="{ 'is-in': shown }" aria-labelledby="bride-heading">
     <img
+      v-if="plate"
+      :src="plate"
+      alt=""
+      :style="[box(plateLayer), plateStyle]"
+      class="lyr lyr--plate"
+      @error="onPlateError"
+    />
+    <img
       v-for="(l, i) in behind"
       :key="i"
       :src="l.src"
       alt=""
-      :style="[box(l), l.src === plate ? plateStyle : null]"
+      :style="box(l)"
       class="lyr"
       :class="`lyr--${l.kind}`"
-      @error="onLayerError"
     />
 
     <h2 :ref="fitNickname" id="bride-heading" class="bride__nickname">{{ nickname }}</h2>
